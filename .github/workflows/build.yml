@@ -32,20 +32,36 @@ jobs:
       - name: Build mod
         run: gradle clean build --no-daemon
 
-      - name: Verify RyuClient class
+      - name: Diagnose compiled classes
         run: |
-          echo "Checking compiled class..."
-          find build -name "RyuClient.class"
-          echo "Checking JAR contents..."
-          JAR=$(find build/libs -maxdepth 1 -name "*remapped*.jar" -print -quit)
-          if [ -z "$JAR" ]; then
-            JAR=$(find build/libs -maxdepth 1 -name "*.jar" -print -quit)
-          fi
-          if [ -z "$JAR" ]; then
-            echo "No JAR found!"
+          echo "=== Searching for RyuClient.class ==="
+          find build -type f -name "RyuClient.class" -print
+
+          echo "=== Listing built JARs ==="
+          find build/libs -type f -name "*.jar" -print
+
+      - name: Verify and select mod JAR
+        run: |
+          set -e
+
+          FOUND=false
+
+          for JAR in build/libs/*.jar; do
+            [ -f "$JAR" ] || continue
+
+            echo "Checking $JAR"
+
+            if jar tf "$JAR" | grep -Fxq "com/ryuclient/RyuClient.class"; then
+              echo "SUCCESS: RyuClient.class found in $JAR"
+              FOUND=true
+              break
+            fi
+          done
+
+          if [ "$FOUND" = false ]; then
+            echo "ERROR: No JAR contains com/ryuclient/RyuClient.class"
             exit 1
           fi
-          jar tf "$JAR" | grep -Fx "com/ryuclient/RyuClient.class"
 
       - name: Upload built JAR
         uses: actions/upload-artifact@v4
