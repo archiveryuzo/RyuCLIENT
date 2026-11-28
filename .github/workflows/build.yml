@@ -1,3 +1,4 @@
+
 name: Build RyuClient
 
 on:
@@ -12,20 +13,40 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
+
       - name: Build mod
-        run: gradle build --no-daemon
+        run: gradle clean build --no-daemon
+
+      - name: Verify RyuClient class
+        run: |
+          echo "Checking compiled class..."
+          find build -name "RyuClient.class"
+          echo "Checking JAR contents..."
+          JAR=$(find build/libs -maxdepth 1 -name "*remapped*.jar" -print -quit)
+          if [ -z "$JAR" ]; then
+            JAR=$(find build/libs -maxdepth 1 -name "*.jar" -print -quit)
+          fi
+          if [ -z "$JAR" ]; then
+            echo "No JAR found!"
+            exit 1
+          fi
+          jar tf "$JAR" | grep -Fx "com/ryuclient/RyuClient.class"
+
       - name: Upload built JAR
         uses: actions/upload-artifact@v4
         with:
