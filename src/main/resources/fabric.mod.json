@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "ryuclient",
+  "version": "${version}",
+  "name": "RyuClient",
+  "description": "Nebula-themed client-side utility mod for Fabric 1.21.11.",
+  "authors": ["ARCHIVERYUZO"],
+  "contact": {"sources": "https://github.com/YOUR_USERNAME/RyuClient"},
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {"client": ["com.ryuclient.RyuClient"]},
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
